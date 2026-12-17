@@ -11,6 +11,7 @@
 
   /* ================= CONFIGURACIÓN (editá acá) ================= */
   var CFG = {
+    CLARITY_ID: '',          // Microsoft Clarity (grabaciones y mapas de calor): pegá acá el Project ID. Vacío = no carga
     WHATSAPP: '542352404858', // WhatsApp de atención (el mismo del footer y de las páginas de ayuda). Ej: '5491122334455' (sin + ni espacios). Vacío = se ocultan los botones de WhatsApp
     HOME_ONLY: true,         // las secciones solo aparecen en la home
     SHOW_BAR: true,          // barra de oferta arriba, en todas las páginas
@@ -74,6 +75,14 @@
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function $m(n) { return '$' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  // Microsoft Clarity: carga en todas las páginas si hay ID
+  if (CFG.CLARITY_ID && !window.clarity) {
+    (function (c, l, a, r, i, t, y) {
+      c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+      t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i;
+      y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+    })(window, document, 'clarity', 'script', CFG.CLARITY_ID);
+  }
   function track(cta) { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'mf_click', mf_cta: cta }); }
   function wa(msg) { return 'https://wa.me/' + CFG.WHATSAPP + '?text=' + encodeURIComponent(msg); }
   function stars(n) { var s = ''; for (var i = 1; i <= 5; i++) s += i <= Math.round(n) ? '★' : '<s>★</s>'; return '<span class="mf-stars" aria-label="' + n + ' de 5 estrellas">' + s + '</span>'; }
