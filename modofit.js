@@ -58,7 +58,12 @@
     // off = % de la promo nativa "Descuento progresivo" de Tiendanube (solo se muestra; el descuento real lo hace la promo).
     PACK_BUILDER: [
       { id: 357413455, url: '/productos/musculosa-morley-18110/', noun: 'musculosa', nouns: 'musculosas', packs: [4, 8], off: { 8: 4 }, ship: { 8: true } },
-      { id: 357413606, url: '/productos/remera-termica-compresion-x4-1kxls/', noun: 'remera', nouns: 'remeras', shape: 'tee', packs: [4, 8], off: { 8: 3 }, ship: { 8: true } }
+      { id: 357413606, url: '/productos/remera-termica-compresion-x4-1kxls/', noun: 'remera', nouns: 'remeras', shape: 'tee', packs: [4, 8], off: { 8: 3 }, ship: { 8: true } },
+      // Packs x2 y x3 (ocultos hasta que el dueño cargue el precio POR PRENDA; step = de a cuántas se compran)
+      { id: 389099920, url: '/productos/pack-x2-musculosas-de-morley/', noun: 'musculosa', nouns: 'musculosas', packs: [2], step: 2 },
+      { id: 389100169, url: '/productos/pack-x3-musculosas-de-morley/', noun: 'musculosa', nouns: 'musculosas', packs: [3], step: 3 },
+      { id: 389100497, url: '/productos/pack-x2-remeras-termicas-compresion/', noun: 'remera', nouns: 'remeras', shape: 'tee', packs: [2], step: 2 },
+      { id: 389100660, url: '/productos/pack-x3-remeras-termicas-compresion/', noun: 'remera', nouns: 'remeras', shape: 'tee', packs: [3], step: 3 }
     ],
     PACK_STEP: 4,            // el carrito exige múltiplos de esto en los productos del armador
     PACK_MAX_UNIT: 30000,    // seguro: si el precio cargado supera esto, el producto sigue a precio de pack y el armador no se activa
@@ -115,7 +120,7 @@
       try {
         var v = JSON.parse(el.getAttribute('data-variants')), min = 0;
         for (var j = 0; j < v.length; j++) if (v[j].available !== false && v[j].price_number && (!min || v[j].price_number < min)) min = v[j].price_number;
-        if (min && pkCfg(P[i].id) && min <= CFG.PACK_MAX_UNIT) { min = Math.round(min * (CFG.PACK_STEP || 4)); pkLive = true; pkLiveN++; }
+        if (min && pkCfg(P[i].id) && min <= CFG.PACK_MAX_UNIT) { min = Math.round(min * pkStep(pkCfg(P[i].id))); pkLive = true; pkLiveN++; }
         if (min) P[i].x4 = min;
       } catch (e) {}
       // Foto principal del producto, la misma que muestra la tienda
@@ -555,6 +560,7 @@
   }
 
   /* ---------- Armá tu pack ---------- */
+  function pkStep(pk) { return (pk && pk.step) || CFG.PACK_STEP || 4; }
   function pkCfg(id) {
     var L = CFG.PACK_BUILDER || [];
     for (var i = 0; i < L.length; i++) if (String(L[i].id) === String(id)) return L[i];
@@ -789,11 +795,12 @@
       var box = f.querySelector('.mf-pk-cart'), bad = null, okTxt = '';
       for (i = 0; i < list.length; i++) {
         var o = by[list[i]];
-        if (o.old || o.q % STEP) { bad = o; break; }
+        var S = pkStep(o.pk);
+        if (o.old || o.q % S) { bad = o; break; }
         var shipOk = false;
         for (var k in (o.pk.ship || {})) if (o.q >= +k && o.pk.ship[k]) shipOk = true;
-        var inP = (o.pk.packs || [STEP]).indexOf(o.q) >= 0;
-        okTxt += (okTxt ? '<br>' : '') + '✓ ' + (inP ? 'Pack x' + o.q + ' de ' + esc(o.pk.nouns || 'prendas') + ' listo' : o.q + ' ' + esc(o.pk.nouns || 'prendas') + ' (' + o.q / STEP + ' packs x' + STEP + ')') + (shipOk ? ' · envío gratis' : '');
+        var inP = (o.pk.packs || [S]).indexOf(o.q) >= 0;
+        okTxt += (okTxt ? '<br>' : '') + '✓ ' + (inP ? 'Pack x' + o.q + ' de ' + esc(o.pk.nouns || 'prendas') + ' listo' : o.q + ' ' + esc(o.pk.nouns || 'prendas') + ' (' + o.q / S + ' packs x' + S + ')') + (shipOk ? ' · envío gratis' : '');
       }
       if (!list.length) { if (box) box.parentNode.removeChild(box); btn.classList.remove('mf-pk-block'); continue; }
       if (!box) {
@@ -807,9 +814,9 @@
         html = 'Actualizamos los packs de ' + esc(bad.pk.nouns || 'prendas') + ': ahora elegís el color y el talle de cada una. Eliminá el pack de tu carrito y armalo de nuevo.' +
           '<br><a href="' + esc(bad.pk.url) + '" data-mf="cart-rebuild">Armar mi pack</a>';
       } else if (bad) {
-        var miss = STEP - bad.q % STEP;
+        var BS = pkStep(bad.pk), miss = BS - bad.q % BS;
         cls = 'mf-pk-cart bad';
-        html = 'Los packs son de ' + STEP + ' ' + esc(bad.pk.nouns || 'prendas') + '. Te ' + (miss === 1 ? 'falta 1 ' + esc(bad.pk.noun || 'prenda') : 'faltan ' + miss + ' ' + esc(bad.pk.nouns || 'prendas')) + ' para completar tu pack.' +
+        html = 'Los packs son de ' + BS + ' ' + esc(bad.pk.nouns || 'prendas') + '. Te ' + (miss === 1 ? 'falta 1 ' + esc(bad.pk.noun || 'prenda') : 'faltan ' + miss + ' ' + esc(bad.pk.nouns || 'prendas')) + ' para completar tu pack.' +
           '<br><a href="' + esc(bad.pk.url) + '" data-mf="cart-complete">Completar mi pack</a>';
       } else { cls = 'mf-pk-cart ok'; html = okTxt; }
       if (box.className !== cls) box.className = cls;
@@ -859,7 +866,7 @@
           var e = els[k], cur = e.textContent.replace(/\s+/g, ' ').trim();
           if (!cur || cur === e.getAttribute('data-mf-pk')) continue;
           var v = num(cur); if (!v) continue;
-          var t = $m(v * STEP); e.textContent = t; e.setAttribute('data-mf-pk', t);
+          var t = $m(v * pkStep(L[i])); e.textContent = t; e.setAttribute('data-mf-pk', t);
         }
         var qb = it.querySelectorAll('input.js-addtocart[type="submit"]');
         // Etiqueta de la promo sobre la foto: en vez de "4% comprando 8 o más", lo que vende
