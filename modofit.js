@@ -151,7 +151,7 @@
 
   /* ---------- Barra de oferta (todas las páginas) ---------- */
   function bar() {
-    var items = ['<b>Pack x4</b> en toda la web', 'Desde <b>' + $m(minUnit) + '</b> c/u', (FREE_U ? 'Envío gratis llevando <b>' + FREE_U + ' prendas</b>' : 'Envío gratis desde <b>' + $m(CFG.FREE_SHIPPING) + '</b>'), CFG.MIX_COLORS ? 'Combiná colores como quieras' : 'Envíos a todo el país'];
+    var items = ['Cuantas más llevás, <b>menos pagás</b> cada una','Desde <b>' + $m(minUnit) + '</b> c/u', (FREE_U ? 'Envío gratis llevando <b>' + FREE_U + ' prendas</b>' : 'Envío gratis desde <b>' + $m(CFG.FREE_SHIPPING) + '</b>'), CFG.MIX_COLORS ? 'Combiná colores como quieras' : 'Envíos a todo el país'];
     if (CFG.TRANSFER_PCT) items.splice(2, 0, '<b>' + CFG.TRANSFER_PCT + '% off</b> por transferencia');
     var one = '<span>' + items.join('</span><span>·</span><span>') + '</span><span>·</span>';
     var el = d.createElement('div');
@@ -422,8 +422,13 @@
       var el = els[i];
       if (el.getAttribute('data-mf-b')) continue;
       el.setAttribute('data-mf-b', '1');
+      // La etiqueta dice el pack real del producto (x2, x3, x4); las unidades sueltas no llevan etiqueta
+      var card = el.closest ? el.closest('[data-product-id]') : null;
+      var pk = card ? pkCfg(card.getAttribute('data-product-id')) : null;
+      var n = pk ? (pk.packs && pk.packs[0]) || pkStep(pk) : 0;
+      if (!n) continue;
       if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
-      var b = d.createElement('span'); b.className = 'mf-badge'; b.innerHTML = 'Pack <b>x4</b>';
+      var b = d.createElement('span'); b.className = 'mf-badge'; b.innerHTML = 'Pack <b>x' + n + '</b>';
       el.appendChild(b);
     }
   }
