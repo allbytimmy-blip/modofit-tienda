@@ -11,7 +11,7 @@
 
   /* ================= CONFIGURACIÓN (editá acá) ================= */
   var CFG = {
-    CLARITY_ID: '',          // Microsoft Clarity (grabaciones y mapas de calor): pegá acá el Project ID. Vacío = no carga
+    CLARITY_ID: 'zupwu7y2x6',        // Microsoft Clarity (grabaciones y mapas de calor): pegá acá el Project ID. Vacío = no carga
     WHATSAPP: '542352404858', // WhatsApp de atención (el mismo del footer y de las páginas de ayuda). Ej: '5491122334455' (sin + ni espacios). Vacío = se ocultan los botones de WhatsApp
     HOME_ONLY: true,         // las secciones solo aparecen en la home
     SHOW_BAR: true,          // barra de oferta arriba, en todas las páginas
