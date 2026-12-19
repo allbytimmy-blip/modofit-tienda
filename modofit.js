@@ -560,13 +560,17 @@
       }, true);
     }
     function sync() {
-      var on = sw.slides[sw.activeIndex] === slide;
       var th = tw ? tw.querySelectorAll('.js-product-thumb') : [];
       for (var k = 0; k < th.length; k++) th[k].classList.toggle('selected', k === sw.activeIndex);
-      if (on) { var p = v.play(); if (p && p.catch) p.catch(function () {}); track('pdp-video'); } else v.pause();
     }
     sw.on('slideChange', sync);
-    sync();
+    // Play solo cuando el video está a la vista: en el celular es la diapositiva activa; en la compu la galería es una grilla
+    var seen = false;
+    function play(on) {
+      if (on) { var p = v.play(); if (p && p.catch) p.catch(function () {}); if (!seen) { seen = true; track('pdp-video'); } } else v.pause();
+    }
+    if (window.IntersectionObserver) new IntersectionObserver(function (es) { play(es[es.length - 1].intersectionRatio >= 0.5); }, { threshold: [0, 0.5, 1] }).observe(v);
+    else sw.on('slideChange', function () { play(sw.slides[sw.activeIndex] === slide); });
   }
 
   // Barra fija en producto: precio + compra siempre a mano mientras el botón del tema no está en pantalla
