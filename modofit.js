@@ -527,9 +527,11 @@
   }
 
   // Video en la galería: diapositiva propia (sin link a la lupa), se reproduce solo cuando está a la vista
-  function pdpVideo(box, base) {
+  function pdpVideo(box, base, tries) {
     var host = box.querySelector('.js-product-slider'), sw = host && host.swiper;
-    if (!sw || host.getAttribute('data-mf-video')) return;
+    if (!host || host.getAttribute('data-mf-video')) return;
+    // El tema arma la galería después de que corre este script: se espera a que exista (hasta ~10 s)
+    if (!sw || !sw.addSlide) { if ((tries || 0) < 50) setTimeout(function () { pdpVideo(box, base, (tries || 0) + 1); }, 200); return; }
     host.setAttribute('data-mf-video', '1');
     var pos = Math.min(CFG.PDP_VIDEO_POS || 0, sw.slides.length);
     var slide = d.createElement('div');
